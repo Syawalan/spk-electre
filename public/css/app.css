@@ -1,0 +1,99 @@
+/* Reset dasar */
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 0;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 220px;
+    background: #2c3e50;
+    color: #ecf0f1;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+.sidebar h2 {
+    padding: 20px;
+    font-size: 18px;
+    margin: 0;
+    border-bottom: 1px solid #34495e;
+}
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.sidebar ul li {
+    padding: 12px 20px;
+    transition: background 0.2s;
+}
+.sidebar ul li:hover {
+    background: #34495e;
+    cursor: pointer;
+}
+
+/* Konten utama */
+.content {
+    margin-left: 220px;
+    padding: 30px;
+}
+
+/* Card ringkasan */
+.card {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+.card h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: #2c3e50;
+}
+.card p {
+    font-size: 14px;
+    color: #7f8c8d;
+}
+
+/* Header halaman */
+h1, h2 {
+    color: #2c3e50;
+}
+
+/* Tabel */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+table th {
+    background: #2c3e50;
+    color: #fff;
+    text-align: left;
+}
+
+/* Form */
+form input, form button {
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+form button {
+    background: #2c3e50;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+form button:hover {
+    background: #34495e;
+}
