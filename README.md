@@ -1,66 +1,146 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📊 Aplikasi Sistem Pendukung Keputusan (SPK) Metode ELECTRE Berbasis Web
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![Laravel](https://img.shields.io/badge/Laravel-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)
 
-## About Laravel
+Aplikasi Sistem Pendukung Keputusan (SPK) berbasis web yang mengimplementasikan algoritma **ELECTRE** (*Elimination Et Choix Traduisant la Realité*). Aplikasi ini dirancang untuk menyelesaikan permasalahan evaluasi multi-kriteria melalui eliminasi dan penentuan hubungan *outranking* antar alternatif berdasarkan pembobotan kriteria, penilaian kuesioner, serta pembentukan matriks *concordance* dan *discordance*.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🚀 Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Autentikasi & Multi-Role:** Manajemen hak akses terpisah untuk **Admin** (pengelola sistem) dan **User** (penilai/pengisi kuesioner).
+- **Manajemen Kuesioner SPK:** Pengelolaan Kuesioner berdasarkan tujuan keputusan (`purpose`).
+- **Manajemen Kriteria & Pembobotan:** Pengaturan kriteria keputusan, pembobotan kriteria (`weight`), dan tipe kriteria (`benefit` / `cost`).
+- **Manajemen Alternatif:** Pengelolaan data kandidat/objek keputusan beserta deskripsinya.
+- **Pengisian Skor / Kuesioner:** Antarmuka penilaian interaktif untuk memasukkan skor pasangan kriteria dan alternatif.
+- **Engine Kalkulasi ELECTRE Otomatis:** Pemrosesan kalkulasi terisolasi pada `ElectreService.php`.
+- **Laporan & Matriks Hasil Perhitungan:** Menampilkan matriks keputusan, matriks ternormalisasi terbobot, Himpunan & Matriks *Concordance/Discordance*, Nilai *Threshold*, Matriks Dominan, hingga *Aggregate Outranking Matrix* dan Pemeringkatan Akhir.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 📐 Tahapan Algoritma ELECTRE dalam Aplikasi
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Proses kalkulasi matematis pada `App\Services\ElectreService` mengikuti 6 langkah standar ELECTRE:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. **Normalisasi Matriks Keputusan ($R$):**
+   $$r_{ij} = \frac{x_{ij}}{\sqrt{\sum_{k=1}^{m} x_{kj}^2}}$$
+2. **Pembobotan Matriks Ternormalisasi ($V$):**
+   $$v_{ij} = w_j \cdot r_{ij}$$
+3. **Penentuan Himpunan Concordance ($C_{kl}$) & Discordance ($D_{kl}$):**
+   - $C_{kl} = \{j \mid v_{kj} \ge v_{lj}\}$
+   - $D_{kl} = \{j \mid v_{kj} < v_{lj}\}$
+4. **Pembentukan Matriks Concordance ($C$) & Discordance ($D$):**
+   - Nilai elemen $c_{kl} = \sum_{j \in C_{kl}} w_j$
+   - Nilai elemen $d_{kl} = \frac{\max_{j \in D_{kl}} \vert{}v_{kj} - v_{lj}\vert{}}{\max_j \vert{}v_{kj} - v_{lj}\vert{}}$
+5. **Hitung Threshold Concordance ($\underline{c}$) & Discordance ($\underline{d}$):**
+   Menghitung rata-rata elemen matriks $C$ dan $D$.
+6. **Matriks Dominan Concordance ($F$), Discordance ($G$), & Outranking Matrix ($E$):**
+   Membentuk matriks biner ($1$ atau $0$) untuk menentukan rantai dominasi ($e_{kl} = f_{kl} \cdot g_{kl}$) dan menghasilkan urutan peringkat akhir.
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+## 🗄️ Skema Database Relasional
 
-### Premium Partners
+Aplikasi menggunakan struktur tabel relasional berikut:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+```text
+users (id, name, email, password, role)
+  │
+  ├──► questionnaires (id, user_id, purpose)
+         │
+         ├──► criteria (id, questionnaire_id, name, type, weight, created_by)
+         │
+         ├──► alternatives (id, questionnaire_id, name, description, created_by)
+         │
+         ├──► questionnaires_answers (id, questionnaire_id, criterion_id, alternative_id, score)
+         │
+         └──► electre_results (id, questionnaire_id, concordance_matrix, discordance_matrix, outranking_matrix, final_ranking)
 
-## Contributing
+🛠️ Tech Stack & Arsitektur
+Framework Backend: Laravel 10.x (PHP 8.1+)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Database: MySQL / PostgreSQL
 
-## Code of Conduct
+Architecture Pattern: MVC + Service Layer (App\Services\ElectreService)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Frontend & Styling: Blade Templating, Tailwind CSS
 
-## Security Vulnerabilities
+Asset Bundler: Vite
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+📂 Struktur Proyek Utama
+spk-electre/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── AdminController.php
+│   │   │   ├── AuthController.php
+│   │   │   ├── DecisionController.php   # Controller eksekusi SPK
+│   │   │   └── UserController.php
+│   │   └── Middleware/
+│   │       ├── IsAdmin.php
+│   │       └── IsUser.php
+│   ├── Models/
+│   │   ├── Alternative.php
+│   │   ├── Criterion.php
+│   │   ├── ElectreResult.php
+│   │   ├── Questionnaire.php
+│   │   └── QuestionnaireAnswer.php
+│   └── Services/
+│       └── ElectreService.php           # Logic matematis metode ELECTRE
+├── database/
+│   ├── migrations/                      # Skema tabel database
+│   └── seeders/                         # Seeder User, Kuesioner, Kriteria, & Alternatif
+├── resources/
+│   └── views/                           # Tampilan antarmuka web
+└── routes/
+    └── web.php                          # Rute navigasi aplikasi
 
-## License
+⚙️ Panduan Instalasi & Penggunaan
+1. Clone Repository
+git clone [https://github.com/Syawalan/spk-electre.git](https://github.com/Syawalan/spk-electre.git)
+cd spk-electre
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+2. Install Dependensi PHP
+composer install
+
+3. Konfigurasi Environment (.env)
+Salin file .env.example menjadi .env:
+cp .env.example .env
+
+Buka file .env dan atur koneksi database Anda:
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=spk_electre
+DB_USERNAME=root
+DB_PASSWORD=
+
+4. Generate Application Key
+php artisan key:generate
+
+5. Run Migration & Seeder Database
+Jalankan migrasi tabel beserta seeder data awal:
+php artisan migrate:fresh --seed
+
+6. Jalankan Server Lokal
+Buka terminal, lalu jalankan server Laravel:
+php artisan serve
+Buka browser dan akses aplikasi di: http://127.0.0.1:8000
+
+🔑 Kredensial Akun Default (Seeder)
+RoleEmailPasswordHak AksesAdminadmin@gmail.compasswordKelola Kuesioner, Kriteria, Alternatif, User, & Hitung SPKUseruser@gmail.compasswordMengisi Penilaian Kuesioner & Melihat Hasil ELECTRE
+
+👤 Penulis / Pengembang
+Syawalan Finanda
+
+Full-Stack Web Developer
+
+GitHub: @Syawalan
+
+LinkedIn: Syawalan Finanda
+
+Email: syawalanf@gmail.com

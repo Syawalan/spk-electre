@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('criteria', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('questionnaire_id')->constrained('questionnaires')->onDelete('cascade'); // ⬅️ DITAMBAH
+            $table->foreignId('questionnaire_id')->constrained('questionnaires')->onDelete('cascade');
             $table->string('name');
-            $table->string('type')->default('benefit'); // ⬅️ DITAMBAH (Tipe Kriteria: Benefit/Cost)
+            $table->string('type')->default('benefit');
             $table->float('weight')->default(0);
-            $table->foreignId('created_by')->nullable()->constrained('users'); // ⬅️ DIUBAH (Opsional, agar tahu siapa yang membuat kriteria)
+            $table->foreignId('created_by')->nullable()->constrained('users');
             $table->timestamps();
         });
     }

@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::create('alternatives', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('questionnaire_id')->constrained('questionnaires')->onDelete('cascade'); // ⬅️ DITAMBAH
+            $table->foreignId('questionnaire_id')->constrained('questionnaires')->onDelete('cascade');
             $table->string('name');
             $table->text('description')->nullable();
-            $table->foreignId('created_by')->nullable()->constrained('users'); // ⬅️ DIUBAH (Opsional)
+            $table->foreignId('created_by')->nullable()->constrained('users');
             $table->timestamps();
         });
     }

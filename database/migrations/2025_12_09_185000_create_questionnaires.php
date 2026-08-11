@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('questionnaires', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users');
-            $table->text('purpose'); // tujuan keputusan
+            $table->text('purpose');
             $table->timestamps();
         });
     }
